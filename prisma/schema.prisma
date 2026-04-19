@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  TRIBAL_HEAD
+  ADMIN
+}
+
+enum ProductStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id         String    @id @default(cuid())
+  name       String
+  email      String    @unique
+  password   String
+  role       Role      @default(CUSTOMER)
+  location   Location? @relation(fields: [locationId], references: [id])
+  locationId String?
+  products   Product[]
+  chats      Chat[]
+  createdAt  DateTime  @default(now())
+}
+
+model Location {
+  id        String    @id @default(cuid())
+  name      String
+  region    String
+  products  Product[]
+  users     User[]
+  chats     Chat[]
+}
+
+model Product {
+  id          String        @id @default(cuid())
+  name        String
+  description String
+  story       String
+  price       Float
+  status      ProductStatus @default(PENDING)
+  images      String[]      @default([])
+  createdBy   User          @relation(fields: [createdById], references: [id])
+  createdById String
+  location    Location      @relation(fields: [locationId], references: [id])
+  locationId  String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Chat {
+  id         String   @id @default(cuid())
+  sender     User     @relation(fields: [senderId], references: [id])
+  senderId   String
+  location   Location @relation(fields: [locationId], references: [id])
+  locationId String
+  message    String
+  createdAt  DateTime @default(now())
+}
